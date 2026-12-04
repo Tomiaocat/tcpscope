@@ -1,0 +1,18 @@
+tcpscope 大肥鱼动画：第三方角色素材（非官方、非商业预览）
+
+GPT 大小姐
+立绘作者：ZipZipPipe（胖次狐），《AI娘化》第 4 张。
+原帖：https://www.pixiv.net/artworks/148186519
+原文件镜像：https://github.com/HABAI182/ai-girls-atlas/blob/main/assets/zipzippipe/gpt/normal-zipzippipe-pixiv-148186519-p03.jpg
+作者分享及二创说明见视频简介：https://www.bilibili.com/video/BV1bARXBYEZz/
+本项目不为该原画授予 MIT 或其他标准许可证。
+
+Claude 大小姐
+素材：Claude大小姐的日记本（https://github.com/opsCar/claude-daxiaojie-assets）
+角色设定：ZipZipPipe（胖次狐）（https://space.bilibili.com/4168597）
+设定图：lmy414/ai-chan-sheets（https://github.com/lmy414/ai-chan-sheets）
+使用文件：full-body/pose_present.png、full-body/pose_point_left.png、full-body/pose_catch_falling.png
+许可：CC BY-NC-SA 4.0（https://creativecommons.org/licenses/by-nc-sa/4.0/）。
+Claude 素材的缩放、转码及其衍生效果同样遵循该许可。
+
+角色未重绘或改色，交付版为网页显示缩放并转码；第三方立绘不适用 tcpscope 的代码许可证。

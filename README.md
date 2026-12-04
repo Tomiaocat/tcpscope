@@ -15,7 +15,7 @@ tcpscope 是一个零第三方依赖的 Go 单二进制协议实验室。它包�
 - **多会话 + 会话列表**：每个 HTTP 请求 / WS 连接独立 Session，含协议、传输、计数、有界事件/帧缓存；支持上限、空闲清理、手动关闭。
 - **TCP 帧重建**：由真实 HTTP/WS 字节流重建 TCP 首段与 PSH+ACK 段，复用 RFC 9293 首部/校验和逻辑，并在 UI 中标注「reconstructed」。
 - **单二进制 · 零第三方依赖**：`//go:embed` 内嵌 UI；仅用 Go 标准库；Go 1.21+。
-- **明亮实验室风**：保留浅色主题、加宽网线、速度滑块、LED/脉冲/光环等轻量动效。
+- **大肥鱼报文动画**：GPT 大小姐与 Claude 大小姐抛接大肥鱼，配合报文方向、标志位、序号和丢包重传提示。角色为非官方同人素材，详见 [素材署名与使用限制](ARTWORK-NOTICE.txt)。
 
 ## 📁 目录结构
 
@@ -132,4 +132,4 @@ go test ./...
 
 ## 📄 License
 
-[MIT](LICENSE) © 2026 Tomiaocat
+代码采用 [MIT](LICENSE) © 2026 Tomiaocat。第三方角色立绘不属于 MIT 授权范围；逐项署名及使用限制见 [ARTWORK-NOTICE.txt](ARTWORK-NOTICE.txt)。
