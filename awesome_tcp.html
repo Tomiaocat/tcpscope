@@ -4,6 +4,8 @@
   <style>
     html:not([data-hf-guest]) .hf-admin-link { display: none !important; }
     [data-hf-guest] .hf-admin-link { display: block; }
+    html[data-isolated-lab] .sidebar-foot-hint { display: none !important; }
+    .experiment-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: .75rem 0; }
     [data-hf-guest] [data-workspace="http"], [data-hf-guest] [data-workspace-panel="http"], [data-hf-guest] .sidebar-foot-hint { display: none !important; }
   </style>
   <meta charset="UTF-8" />
@@ -1096,6 +1098,12 @@
         </div>
       </div>
 
+      <div id="experimentActions" class="experiment-actions" hidden style="display:none">
+        <button id="experimentStart" class="btn btn--sm btn--primary" type="button">开启隔离实验</button>
+        <button id="experimentEnd" class="btn btn--sm btn--ghost" type="button" disabled>结束实验</button>
+        <button id="experimentExport" class="btn btn--sm btn--ghost" type="button" disabled>导出记录</button>
+        <small id="experimentStatus" role="status">免登录 · 请求只在服务端本次实验内运行</small>
+      </div>
       <div class="journey">
         <h2 id="journeyTitle" class="lab-title">一条连接，从 TCP 到 WebSocket</h2>
         <p>TCP 建连后，可选的 TLS 为同一连接加密。先发送普通 HTTP 请求，再用 HTTP Upgrade 切换到 WebSocket，最后收发文本帧。</p>
@@ -2153,7 +2161,7 @@
 
     async function probeGoBackend() {
       const badge = document.getElementById('engineModeBadge');
-      if (document.documentElement.hasAttribute('data-hf-guest') || (window.location.protocol !== 'http:' && window.location.protocol !== 'https:')) {
+      if (document.documentElement.hasAttribute('data-hf-guest') || document.documentElement.hasAttribute('data-isolated-lab') || (window.location.protocol !== 'http:' && window.location.protocol !== 'https:')) {
         if (badge) {
           badge.textContent = '浏览器模拟模式';
           badge.className = 'badge badge--muted';
@@ -2357,6 +2365,11 @@
       'use strict';
       const $ = (id) => document.getElementById(id);
       const MAX_EVENTS = 600;
+      const isolated = document.documentElement.hasAttribute('data-isolated-lab');
+      let experimentCredential = '';
+      let pollRevision = 0;
+      let pollTimer = 0;
+      let sessionTimer = 0;
       const MAX_ROWS = 200;
       const state = {
         status: null,
@@ -2395,10 +2408,20 @@
       }
 
       async function api(path, opts) {
-        const res = await fetch(path, Object.assign({ headers: { 'Content-Type': 'application/json' } }, opts || {}));
+        const headers = new Headers({ 'Content-Type': 'application/json' });
+        const credential = experimentCredential;
+        if (isolated && path !== '/api/experiments') {
+          if (!credential) throw new Error('请先开启隔离实验');
+          headers.set('X-Tcpscope-Experiment', credential);
+        }
+        const res = await fetch(path, Object.assign({}, opts, { headers, cache: 'no-store' }));
+        if (isolated && credential && credential !== experimentCredential) throw new Error('实验已结束');
         const text = await res.text();
         let data;
         try { data = JSON.parse(text); } catch (_) { throw new Error(text.slice(0, 200) || ('HTTP ' + res.status)); }
+        if (isolated && data.code === 'experiment_missing' && credential === experimentCredential) {
+          deactivateExperiment('实验已过期或容器已重启。已收到的记录仍可导出。');
+        }
         if (!res.ok || data.ok === false) throw new Error(data.error || ('HTTP ' + res.status));
         return data;
       }
@@ -2569,6 +2592,26 @@
 
       function connectEvents() {
         if (!state.ready || location.protocol === 'file:') return;
+        if (isolated) {
+          clearTimeout(pollTimer);
+          const revision = ++pollRevision;
+          const poll = async () => {
+            if (!experimentCredential || revision !== pollRevision) return;
+            let delay = 1000;
+            try {
+              const result = await api('/api/events?since=' + state.eventSeq + '&reveal=' + (effectiveReveal() ? '1' : '0'));
+              if (revision !== pollRevision) return;
+              for (const event of result.events || []) {
+                if (event.seq > state.eventSeq) handleEvent(event);
+              }
+              if ((result.events || []).length === 60) delay = 100;
+              if (state.events.length) $('experimentExport').disabled = false;
+            } catch (_) { delay = 2500; }
+            if (revision === pollRevision && experimentCredential) pollTimer = setTimeout(poll, delay);
+          };
+          poll();
+          return;
+        }
         closeEventStream();
         const proto = location.protocol === 'https:' ? 'wss' : 'ws';
         const url = `${proto}://${location.host}/api/ws?since=${state.eventSeq}&reveal=${effectiveReveal() ? 1 : 0}`;
@@ -2784,7 +2827,9 @@
       async function toggleTLS() {
         if (state.switching || !state.ready) return;
         const target = !state.tls.enabled;
-        if (!confirm(target ? '开启 TLS 会真实重绑 9527 演示监听器，并断开现有演示连接。继续？' : '关闭 TLS 会真实重绑 9527 演示监听器，并断开现有演示连接。继续？')) return;
+        const warning = isolated ? '切换 TLS 会重新启动本次实验的监听器，断开本次已有的连接，不影响其他访客。继续？'
+          : '切换 TLS 会重绑 9527 演示监听器，并断开现有演示连接。继续？';
+        if (!confirm(warning)) return;
         state.switching = true;
         renderStatus();
         setHint('正在切换 TLS，演示连接会被断开…');
@@ -2814,7 +2859,7 @@
           state.switching = false;
           renderStatus();
           refreshSessions();
-          if (state.ready) { state.eventSeq = 0; connectEvents(); }
+          if (state.ready) { if (!isolated) state.eventSeq = 0; connectEvents(); }
         }
       }
 
@@ -2881,6 +2926,117 @@
         try { window.location.hash = name === 'tcp' ? '' : name; } catch (_) {}
       }
 
+      function deactivateExperiment(message) {
+        experimentCredential = '';
+        ++pollRevision;
+        clearTimeout(pollTimer);
+        clearInterval(sessionTimer);
+        state.ready = false;
+        state.status = null;
+        state.tls = { enabled: false, state: 'off', cert: null };
+        state.wsSession = null;
+        state.wsConnected = false;
+        $('wsStatus').textContent = '未连接';
+        $('labEndpoint').textContent = '';
+        $('certInfo').textContent = '证书未加载';
+        renderStatus();
+        $('experimentStatus').textContent = message;
+        $('experimentStart').disabled = false;
+        $('experimentEnd').disabled = true;
+        for (const id of ['runJourney', 'httpSend', 'wsOpen', 'wsClose', 'wsSend', 'tlsToggle']) $(id).disabled = true;
+      }
+
+      function initializeIsolated() {
+        $('experimentActions').hidden = false;
+        $('experimentActions').style.display = '';
+        setHint('HTTP、TLS 和 WS 由 Go 在服务端回环监听器上执行，不连接访客的电脑。');
+        for (const id of ['runJourney', 'httpSend', 'wsOpen']) $(id).disabled = true;
+        $('wsPath').readOnly = true;
+        const path = $('httpPath');
+        const choices = document.createElement('select');
+        choices.id = path.id;
+        choices.className = 'lab-select';
+        choices.setAttribute('aria-label', '预设 HTTP 路径');
+        for (const route of ['/demo/hello', '/demo/info', '/demo/echo', '/demo/delay?ms=200']) {
+          const opt = document.createElement('option');
+          opt.value = opt.textContent = route;
+          choices.appendChild(opt);
+        }
+        path.replaceWith(choices);
+        $('certDownload').addEventListener('click', async (event) => {
+          event.preventDefault();
+          if (!experimentCredential) return;
+          try {
+            const res = await fetch('/api/cert', { headers: { 'X-Tcpscope-Experiment': experimentCredential }, cache: 'no-store' });
+            if (!res.ok) throw new Error('无法下载证书');
+            saveExperimentFile(await res.blob(), 'tcpscope-lab.pem');
+          } catch (error) { setHint(error.message, true); }
+        });
+        $('experimentStart').addEventListener('click', async () => {
+          $('experimentStart').disabled = true;
+          try {
+            const result = await api('/api/experiments', { method: 'POST' });
+            experimentCredential = result.credential;
+            state.events = [];
+            state.tlsRecords = [];
+            state.wsFrames = [];
+            state.sessions = [];
+            state.selected = '';
+            state.eventSeq = 0;
+            state.reveal = false;
+            $('experimentExport').disabled = true;
+            for (const id of ['httpRequest', 'httpResponse']) $(id).textContent = '尚未发送';
+            $('httpMeta').textContent = '';
+            $('handshakeInfo').textContent = '尚未握手';
+            $('journeyStatus').textContent = '点击运行完整演示。';
+            $('journeySteps').querySelectorAll('[data-step]').forEach(step => {
+              step.textContent = '等待执行';
+              step.parentElement.classList.remove('is-active');
+              step.parentElement.removeAttribute('aria-current');
+            });
+            state.activeTab = 'tls';
+            setTab('tls');
+            renderTLS();
+            renderWS();
+            resetWire('httpScope', '等待本次实验的报文');
+            if (!await refreshStatus()) throw new Error('无法读取本次实验');
+            $('experimentEnd').disabled = false;
+            for (const id of ['runJourney', 'httpSend', 'wsOpen']) $(id).disabled = false;
+            $('experimentStatus').textContent = '实验运行中 · 闲置 5 分钟或运行满 20 分钟后释放';
+            connectEvents();
+            sessionTimer = setInterval(refreshSessions, 5000);
+          } catch (error) {
+            if (experimentCredential) {
+              try { await api('/api/experiments/current', { method: 'DELETE' }); } catch (_) {}
+            }
+            deactivateExperiment(error.message);
+          }
+        });
+        $('experimentEnd').addEventListener('click', async () => {
+          $('experimentEnd').disabled = true;
+          try {
+            await api('/api/experiments/current', { method: 'DELETE' });
+            deactivateExperiment('实验已结束。已收到的记录仍可导出。');
+          } catch (error) {
+            if (experimentCredential) $('experimentEnd').disabled = false;
+            setHint(error.message, true);
+          }
+        });
+        $('experimentExport').addEventListener('click', () => {
+          const payload = JSON.stringify({ source: 'tcpscope 服务端实验记录', events: state.events }, null, 2);
+          saveExperimentFile(new Blob([payload], { type: 'application/json' }), 'tcpscope-trace.json');
+        });
+      }
+
+      function saveExperimentFile(blob, name) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = name;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
       function init() {
         if (document.documentElement.hasAttribute('data-hf-guest')) {
           setWorkspace('tcp');
@@ -2902,6 +3058,10 @@
         const initialWorkspace = window.location.hash === '#http' ? 'http' : 'tcp';
         setWorkspace(initialWorkspace);
 
+        if (isolated) {
+          initializeIsolated();
+          return;
+        }
         refreshStatus().then((ok) => {
           if (ok) {
             connectEvents();

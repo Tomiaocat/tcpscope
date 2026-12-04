@@ -130,13 +130,13 @@ func (l *Lab) publishHandshake(sessionID, side string, info *TLSInfo) {
 		Direction: side,
 		Summary:   fmt.Sprintf("%s · %s · %s", info.Version, info.Cipher, info.ALPN),
 		Data: map[string]any{
-			"version":   info.Version,
-			"cipher":    info.Cipher,
-			"alpn":      info.ALPN,
-			"verified":  info.Verified,
+			"version":    info.Version,
+			"cipher":     info.Cipher,
+			"alpn":       info.ALPN,
+			"verified":   info.Verified,
 			"serverName": info.ServerName,
-			"cert":      info.Cert,
-			"side":      side,
+			"cert":       info.Cert,
+			"side":       side,
 		},
 		View: "wire",
 	}
@@ -389,8 +389,10 @@ func (l *Lab) handleDemoHTTP(w http.ResponseWriter, r *http.Request) {
 	if req.Path == "" {
 		req.Path = "/demo/hello"
 	}
-	if !strings.HasPrefix(req.Path, "/demo/") {
-		writeError(w, http.StatusBadRequest, "bad_path", "path must start with /demo/")
+	demoURL, parseErr := url.ParseRequestURI(req.Path)
+	if parseErr != nil || demoURL.IsAbs() || demoURL.Host != "" ||
+		(demoURL.Path != "/demo/hello" && demoURL.Path != "/demo/info" && demoURL.Path != "/demo/echo" && demoURL.Path != "/demo/delay") {
+		writeError(w, http.StatusBadRequest, "bad_path", "choose a built-in HTTP experiment")
 		return
 	}
 	u, err := url.Parse(l.demoBaseURL() + req.Path)
@@ -409,8 +411,10 @@ func (l *Lab) handleDemoHTTP(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "bad_request", err.Error())
 		return
 	}
-	for k, v := range req.Headers {
-		hreq.Header.Set(k, v)
+	if !l.isolated {
+		for k, v := range req.Headers {
+			hreq.Header.Set(k, v)
+		}
 	}
 	if req.Body != "" && hreq.Header.Get("Content-Type") == "" {
 		hreq.Header.Set("Content-Type", "text/plain; charset=utf-8")
@@ -423,7 +427,8 @@ func (l *Lab) handleDemoHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	sess := l.sessions.New("http", transport, "client", u.String())
 	var clientPort atomic.Uint32
-	client := &http.Client{Transport: l.newLabTransport(&clientPort), Timeout: 20 * time.Second}
+	client := &http.Client{Transport: l.newLabTransport(&clientPort), Timeout: 20 * time.Second,
+		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 	start := time.Now()
 	resp, err := client.Do(hreq)
 	duration := time.Since(start)
@@ -460,12 +465,12 @@ func (l *Lab) handleDemoHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	reqEvent := Event{
 		Layer: "http", Type: "http.request", SessionID: sess.Snapshot.ID, Direction: "C2S",
-		Summary: fmt.Sprintf("%s %s · %d B", hreq.Method, hreq.URL.RequestURI(), len(reqDump)),
+		Summary:   fmt.Sprintf("%s %s · %d B", hreq.Method, hreq.URL.RequestURI(), len(reqDump)),
 		Encrypted: transport == "tls", CipherLen: len(reqDump), Plaintext: reqPlain, View: "endpoint",
 	}
 	respEvent := Event{
 		Layer: "http", Type: "http.response", SessionID: sess.Snapshot.ID, Direction: "S2C",
-		Summary: fmt.Sprintf("%d %s · %d B", resp.StatusCode, http.StatusText(resp.StatusCode), len(respDump)),
+		Summary:   fmt.Sprintf("%d %s · %d B", resp.StatusCode, http.StatusText(resp.StatusCode), len(respDump)),
 		Encrypted: transport == "tls", CipherLen: len(respDump), Plaintext: respPlain, View: "endpoint",
 	}
 	l.events.Publish(reqEvent)
