@@ -678,81 +678,6 @@
       }
     }
 
-    /* REALITY compare-and-inspect workspace */
-    .reality-stage { display:grid; gap:15px; padding:clamp(12px,2.5vw,24px); border:1px solid #35516d; border-radius:16px; background:#11263c; color:#f0f7ff; min-width:0; }
-    .reality-head { display:flex; align-items:flex-start; justify-content:space-between; gap:8px 18px; flex-wrap:wrap; }
-    .reality-head h2 {font-size:clamp(19px,3vw,30px);line-height:1.2;margin:4px 0 6px;}
-    .reality-head p,.reality-route+ p,.reality-addresses small,.reality-caption { color:#bdd2e6; }
-    .reality-kicker { font:700 11px/1.4 var(--font-mono); letter-spacing:.1em; }
-    .reality-badge { font-size:11px; font-weight:700; color:#a4eaf6; background:#193d51; border:1px solid #3d6a82; border-radius:999px; padding:4px 8px; display:inline-block; }
-    .reality-addresses,.reality-cert-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
-    .reality-addresses>div,.reality-cert-grid>article { display:grid; align-content:start; justify-items:start; gap:3px; padding:10px 12px; border:1px solid #3b5871; background:#192f47; border-radius:10px; }
-    .reality-addresses span {font-size:11px;color:#c3d9ed;}
-    .reality-addresses strong { font:700 clamp(13px,2.1vw,20px)/1.4 var(--font-mono); color:#c5f9f0; overflow-wrap:anywhere; }
-    .reality-controls,.reality-events { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
-    .reality-stage .btn { min-height:42px; }
-    .reality-stage .btn--ghost { color:#ecf7ff; border-color:#527594; background:#203a52; }
-    .reality-stage .btn--ghost[aria-pressed="true"] { outline:2px solid #8ce5d5; }
-    .reality-progress { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; padding:0; margin:0; list-style:none; }
-    .reality-progress li { padding:5px 7px; border-radius:6px; border-bottom:2px solid #405e78; color:#acbfd2; font-size:12px; }
-    .reality-progress li[aria-current="step"] { background:#254960; border-color:#a4f2e5; color:#e8fffa; font-weight:700; }
-    .reality-lanes { display:grid; gap:8px; }
-    .reality-lane { --lane:#ffc392; position:relative; border:1px solid #405c76; border-radius:10px; background:#152a40; padding:8px 12px; }
-    .reality-lane--authenticated { --lane:#92ebd5; }
-    .reality-lane h3 { font-size:13px;color:var(--lane); }
-    .reality-route { position:relative; display:grid; grid-template-columns:1fr minmax(10px,1.4fr) 1fr minmax(10px,1.4fr) 1fr; align-items:center; margin:6px 0; }
-    .reality-node { text-align:center; font-size:12px; overflow-wrap:anywhere; }
-    .reality-node small { display:block; color:#f0f7ff; }
-    .reality-avatar { display:block; width:42px; height:40px; object-fit:contain; margin:auto; }
-    .reality-line { height:2px; background:repeating-linear-gradient(90deg,var(--lane) 0 5px,transparent 5px 10px); opacity:.65; }
-    .reality-outcome { font-weight:700; color:var(--lane); }
-    .reality-fish { position:absolute; width:36px; top:39%; left:var(--fish-at,10%); transform:translate(-50%,-50%); transition:left .6s ease; pointer-events:none; }
-    .reality-fish svg { width:100%; height:auto; }
-    .reality-route+ p,.reality-caption,.reality-foot { font-size:13px; }
-    .reality-quiz { margin:0; min-width:0; padding:6px 10px 10px; border:1px solid #456985; border-radius:8px; }
-    .reality-quiz legend { padding:0 4px;font-weight:700; }
-    .reality-certs[hidden],.reality-quiz[hidden],.reality-inspector-grid[hidden],.reality-offset[hidden],#realityLegChooser[hidden] { display:none; }
-    .reality-certs h3,.reality-cert-grid h4 { margin:4px 0; }
-    .reality-cert-grid article { min-width:0;gap:6px; }
-    .reality-cert-grid details { width:100%;min-width:0; }
-    .reality-cert-grid details p { margin-top:6px; }
-    .reality-cert-grid a { color:#a8ebff; }
-    .reality-cert-grid dl { margin:4px 0; }
-    .reality-cert-grid dt { font-size:11px;color:#bfcee1;margin:4px 0; }
-    .reality-cert-grid dd { margin:0;word-break:break-word; }
-    .reality-cert-grid pre { overflow:auto; white-space:pre-wrap; word-break:break-all; font-size:11px;max-height:175px; }
-    .reality-inspect { background:var(--surface); border:1px solid var(--line-strong); border-radius:12px; padding:12px; min-width:0; }
-    .reality-inspect summary { font-weight:750; cursor:pointer; }
-    .reality-inspect p,.reality-inspect nav { margin-top:8px; }
-    .reality-inspect .btn[aria-pressed="true"],.reality-field-tree button[aria-pressed="true"] { background:var(--accent-soft); color:var(--accent); border-color:var(--accent); }
-    .reality-inspector-grid { margin-top:10px; display:grid; grid-template-columns:minmax(175px,1fr) minmax(0,2fr); gap:10px; }
-    .reality-field-tree { display:grid; align-content:start; gap:3px; }
-    .reality-field-tree button { text-align:left;border:1px solid var(--line); border-radius:5px;padding:5px 7px; }
-    .reality-field-tree button small { display:block; font-family:var(--font-mono); overflow-wrap:anywhere; }
-    .reality-hexdump { background:#0e2035; color:#edf8ff; border:1px solid #234a67; border-radius:8px; padding:8px; overflow:auto; font:12px/1.5 var(--font-mono); }
-    .reality-hexrow { display:grid; grid-template-columns:4.5ch repeat(8, 2.4ch) 9ch; gap:.35ch; align-items:baseline; width:max-content; }
-    .reality-hexrow button { width:2.4ch; padding:0; border-radius:3px; }
-    .reality-hexrow mark { background:transparent;color:inherit; }
-    .reality-hexrow button.is-picked,.reality-hexrow mark.is-picked { background:#89e7d5; color:#14263b; }
-    .reality-hexoffset { color:#94b6d5; }
-    .reality-offset { font:12px/1.4 var(--font-mono); }
-    @media(max-width:660px) {
-      .reality-inspector-grid,.reality-cert-grid { grid-template-columns:minmax(0,1fr); }
-      .reality-lane { padding:6px; }
-      .reality-avatar { width:33px;height:33px; }
-      .reality-progress li { font-size:11px; }
-    }
-    @media(max-width:420px) {
-      .app-sidebar { gap:8px; padding-inline:8px; }
-      .sidebar-brand-text, .sidebar-item-icon { display:none; }
-      .sidebar-mark { width:28px; height:28px; }
-      .sidebar-nav .sidebar-item { padding-inline:8px; }
-    }
-    @media(max-width:390px) {
-      .reality-addresses { grid-template-columns:minmax(0,1fr); }
-      .reality-progress { grid-template-columns:repeat(2,minmax(0,1fr)); }
-    }
-
   </style>
 </head>
 <body>
@@ -794,13 +719,6 @@
         <span class="sidebar-item-text">
           <span class="sidebar-item-name">HTTP 协议</span>
           <span class="sidebar-item-desc">TLS · HTTP · WebSocket</span>
-        </span>
-      </button>
-      <button class="sidebar-item" data-workspace="reality" role="tab" aria-selected="false">
-        <span class="sidebar-item-icon" aria-hidden="true">⇢</span>
-        <span class="sidebar-item-text">
-          <span class="sidebar-item-name">REALITY</span>
-          <span class="sidebar-item-desc">双轨对照 · SNI · 证书</span>
         </span>
       </button>
       <a class="hf-admin-link sidebar-item" href="/admin" target="_blank" rel="noopener noreferrer">管理员登录</a>
@@ -1324,89 +1242,6 @@
       </details>
       <div class="lab-foot" id="labHint">TLS 开关会真实重启 9527 演示监听器，并断开现有演示连接。</div>
     </section>
-    </section>
-
-    <section class="workspace reality" id="realityWorkspace" data-workspace-panel="reality" aria-label="REALITY 协议工作区">
-      <section class="reality-stage" aria-labelledby="realityTitle">
-        <header class="reality-head">
-          <div>
-            <p class="reality-kicker">TCPSCOPE / 03 · 双轨教学</p>
-            <h2 id="realityTitle">同一个入口，为什么走两条路？</h2>
-            <p>看大肥鱼先游到同一个 IP，再看 REALITY 节点怎样决定下一站。</p>
-          </div>
-          <span class="reality-badge">真实回环实验 · 不连接外网</span>
-        </header>
-        <div class="reality-addresses">
-          <div><span>TCP 实际拨号地址</span><strong id="realityAddress">待实测</strong><small>每轮 Go 临时分配一个回环端口；不会连接你的电脑。</small></div>
-          <div><span>ClientHello 里的 SNI（固定）</span><strong id="realitySNI">reality.tcpscope.test</strong><small>握手时自报的名字，不是 DNS 结果，也不是 HTTP Host。</small></div>
-        </div>
-        <div class="reality-controls" role="group" aria-label="播放控制">
-          <button class="btn btn--primary" type="button" id="realityPlay">运行真实握手</button>
-          <button class="btn btn--ghost" type="button" id="realityNext" disabled>下一步</button>
-          <button class="btn btn--ghost" type="button" id="realityReset">重置</button>
-        </div>
-        <ol class="reality-progress" id="realityProgress" aria-label="演示步骤">
-          <li>1 · TCP 建连</li><li>2 · ClientHello</li><li>3 · 鉴权分流</li><li>4 · 证书与验证</li>
-        </ol>
-        <div class="reality-lanes">
-          <article class="reality-lane reality-lane--ordinary" aria-labelledby="realityOrdinary">
-            <h3 id="realityOrdinary">A · 普通 TLS 客户端</h3>
-            <div class="reality-route"><span class="reality-node"><img class="reality-avatar" data-avatar="client" alt=""><small>客户端</small></span><span class="reality-line" aria-hidden="true"></span><span class="reality-node"><img class="reality-avatar" data-avatar="server" alt=""><small>入口节点</small></span><span class="reality-line" aria-hidden="true"></span><span class="reality-node reality-outcome" id="realityOrdinaryEnd">等待揭晓</span><span class="reality-fish" aria-hidden="true"></span></div>
-            <p id="realityOrdinaryState">普通浏览器，不带 REALITY 鉴权信息。</p>
-          </article>
-          <article class="reality-lane reality-lane--authenticated" aria-labelledby="realityClient">
-            <h3 id="realityClient">B · REALITY 客户端</h3>
-            <div class="reality-route"><span class="reality-node"><img class="reality-avatar" data-avatar="client" alt=""><small>客户端</small></span><span class="reality-line" aria-hidden="true"></span><span class="reality-node"><img class="reality-avatar" data-avatar="server" alt=""><small>入口节点</small></span><span class="reality-line" aria-hidden="true"></span><span class="reality-node reality-outcome" id="realityClientEnd">等待揭晓</span><span class="reality-fish" aria-hidden="true"></span></div>
-            <p id="realityClientState">同一个入口、同一个 SNI，但这次是合规的 REALITY 客户端。</p>
-          </article>
-        </div>
-        <p class="reality-caption" id="realityCaption" role="status">先看鱼游向哪里，再看它身上的名字。</p>
-        <fieldset class="reality-quiz" id="realityQuiz" hidden>
-          <legend>猜一猜：报出同一个 SNI，结果会一样吗？</legend>
-          <div class="reality-controls">
-            <button class="btn btn--ghost" id="realityGuessSame" type="button" aria-pressed="false" data-pick="same">一样，都去目标网站</button>
-            <button class="btn btn--ghost" id="realityGuessSplit" type="button" aria-pressed="false" data-pick="split">不一样，节点可以分流</button>
-          </div>
-        </fieldset>
-        <section class="reality-certs" id="realityCerts" hidden aria-labelledby="realityCertTitle">
-          <h3 id="realityCertTitle">揭晓：拿到公开证书 ≠ 拿到私钥</h3>
-          <div class="reality-cert-grid">
-            <article>
-              <span class="reality-badge">实际回环证书 · 验证通过</span>
-              <h4>A · 目标站点发送的证书</h4>
-              <p>证书是公开材料。浏览器按普通 TLS 规则检查证书链、域名，以及握手对端是否持有对应私钥。复制这一份公开证书，不会获得私钥，也不能凭它冒充站点。</p>
-              <p>本轮目标证书指纹：<code id="realityMeasuredCert"></code></p>
-              <details><summary>对照资料：真实 Google 公开证书（历史样本）</summary>
-              <dl id="realityCertFacts"></dl>
-              <details><summary>查看证书 PEM 与采集来源</summary>
-                <p id="realityCertSource"></p><pre id="realityCertPEM"></pre>
-              </details></details>
-            </article>
-            <article>
-              <span class="reality-badge">握手与回显 · 真实观测</span>
-              <h4>B · REALITY 自己的握手验证</h4>
-              <p>鉴权通过的客户端按 REALITY 的规则验证服务端握手。本路线没有拿 Google 的私钥，也不是靠这张 Google 公开证书来证明服务端身份。</p>
-              <p>动画强调的是鉴权结果与最终路径，不表示成功路径在内部绝不会接触配置的目标。</p>
-            </article>
-          </div>
-        </section>
-      </section>
-      <details class="reality-inspect" id="realityInspect">
-        <summary>高手视图：握手事件与十六进制</summary>
-        <p>点事件看来源；点字段定位字节。十六进制来自本轮 Go 实验室实际发出的 ClientHello。</p>
-        <nav class="reality-events" id="realityEvents" aria-label="教学事件"></nav>
-        <p id="realityEventInfo" role="status"></p>
-        <div class="reality-controls" id="realityLegChooser" hidden>
-          <button class="btn btn--sm btn--ghost" id="realityInspectA" type="button">A · 普通 TLS</button>
-          <button class="btn btn--sm btn--ghost" id="realityInspectB" type="button">B · REALITY</button>
-        </div>
-        <div class="reality-inspector-grid" id="realityHexInspector" hidden>
-          <div class="reality-field-tree" id="realityFields" role="group" aria-label="协议字段"></div>
-          <div class="reality-hexdump" id="realityBytes" aria-label="十六进制及 ASCII"></div>
-        </div>
-        <p class="reality-offset" id="realityRange" role="status"></p>
-      </details>
-      <p class="reality-foot">浏览器只向本应用发起实验请求；Go 仅拨本轮回环地址，不查 DNS、不连接 Google，也不支持自由代理。<a href="https://xtls.github.io/en/config/transports/reality.html" target="_blank" rel="noopener noreferrer">Xray REALITY 文档</a> · <a href="https://www.rfc-editor.org/rfc/rfc6066#section-3" target="_blank" rel="noopener noreferrer">TLS SNI</a></p>
     </section>
   </main>
   </div><!-- /.app-main -->
@@ -3089,12 +2924,11 @@
       // Both workspaces keep running while hidden; only visibility changes.
       const WORKSPACES = {
         tcp: { title: 'TCP 协议', sub: '了不起的 TCP · 三次握手 · 序号演进 · 报文解剖' },
-        http: { title: 'HTTP 协议', sub: '真实 TLS · HTTP/1.1 · WebSocket 分层实验室' },
-        reality: { title: 'REALITY 协议', sub: '同一入口 · 鉴权分流 · 证书对照' }
+        http: { title: 'HTTP 协议', sub: '真实 TLS · HTTP/1.1 · WebSocket 分层实验室' }
       };
 
       function setWorkspace(name) {
-        if (!Object.hasOwn(WORKSPACES,name) || (name === 'http' && document.documentElement.hasAttribute('data-hf-guest'))) return;
+        if (!WORKSPACES[name]) return;
         state.workspace = name;
         document.querySelectorAll('.sidebar-nav [data-workspace]').forEach((b) => {
           const on = b.getAttribute('data-workspace') === name;
@@ -3231,7 +3065,10 @@
       }
 
       function init() {
-
+        if (document.documentElement.hasAttribute('data-hf-guest')) {
+          setWorkspace('tcp');
+          return;
+        }
         $('tlsToggle').addEventListener('click', toggleTLS);
         $('revealToggle').addEventListener('click', () => setReveal(!state.reveal));
         $('httpSend').addEventListener('click', sendHTTP);
@@ -3245,18 +3082,8 @@
         document.querySelectorAll('.sidebar-nav [data-workspace]').forEach((b) => {
           b.addEventListener('click', () => setWorkspace(b.getAttribute('data-workspace')));
         });
-        const fromHash = () => {
-          const slug = window.location.hash.slice(1);
-          if (slug === 'reality') return 'reality';
-          if (slug === 'http' && !document.documentElement.hasAttribute('data-hf-guest')) return 'http';
-          return 'tcp';
-        };
-        setWorkspace(fromHash());
-        window.addEventListener('hashchange', () => {
-          const name = fromHash();
-          if (name !== state.workspace) setWorkspace(name);
-        });
-        if (document.documentElement.hasAttribute('data-hf-guest')) return;
+        const initialWorkspace = window.location.hash === '#http' ? 'http' : 'tcp';
+        setWorkspace(initialWorkspace);
 
         if (isolated) {
           initializeIsolated();
@@ -3272,233 +3099,6 @@
 
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
       else init();
-    })();
-  </script>
-  <script>
-    (() => {
-      'use strict';
-      const root = document.getElementById('realityWorkspace');
-      const $ = (id) => document.getElementById(id);
-      const cert = {"pem": "-----BEGIN CERTIFICATE-----\nMIIDezCCAyGgAwIBAgIRAMM1JZXfH0XRCTm7UQT/YP4wCgYIKoZIzj0EAwIwOzEL\nMAkGA1UEBhMCVVMxHjAcBgNVBAoTFUdvb2dsZSBUcnVzdCBTZXJ2aWNlczEMMAoG\nA1UEAxMDV0UyMB4XDTI2MTEwMzA4MjkzN1oXDTI3MDEyNjA4MjkzNlowGTEXMBUG\nA1UEAxMOd3d3Lmdvb2dsZS5jb20wWTATBgcqhkjOPQIBBggqhkjOPQMBBwNCAASb\nmeTIfMbVkkOsMfL0el+9Jf1af9JzW4bRaU1bIhwlPEMJAIGztGNRWX+iBw0rUPfS\n2pvGXY8cRMiTVXAnKqj6o4ICJjCCAiIwDgYDVR0PAQH/BAQDAgeAMBMGA1UdJQQM\nMAoGCCsGAQUFBwMBMAwGA1UdEwEB/wQCMAAwHQYDVR0OBBYEFAoeBUasF1II4/cY\n8WoXOg0IFXo5MB8GA1UdIwQYMBaAFHW+xHeuifZEN33PsWgfHRrr3DRZMDUGCCsG\nAQUFBwEBBCkwJzAlBggrBgEFBQcwAoYZaHR0cDovL2kucGtpLmdvb2cvd2UyLmNy\ndDAZBgNVHREEEjAQgg53d3cuZ29vZ2xlLmNvbTATBgNVHSAEDDAKMAgGBmeBDAEC\nATA2BgNVHR8ELzAtMCugKaAnhiVodHRwOi8vYy5wa2kuZ29vZy93ZTIvNjRPVUlW\nenBaVjQuY3JsMIIBDAYKKwYBBAHWeQIEAgSB/QSB+gD4AHUAABpdGhwtk3W2SFV4\n+C9xoa5u7zl9KXyK4xV7yt7hoB4AAAGhoL4j0QAABAMARjBEAiB6kH7xJagqp9pP\ntgNFAQIk4kL8oD4nNvLH67sGSCAFlQIgWKLFAR9t3dOftzYMviLYZXr/7CDeekZb\n2wh8BF2i7v0AfwCigQAYc04Xbh1H4JVA84G6VGaXzWOoQ1BxbrgJTtrxDQAAAaGg\nvia+AAgAAAUANkr8lQQDAEgwRgIhAKzIupFAMrVS04pJblix0b++Z5lUisb+vAg5\nYgDIKd0vAiEAuv85L+UCQvDGWJM2dfQo5PSpwdJ+KOoU++8MESVLkR0wCgYIKoZI\nzj0EAwIDSAAwRQIhANgB/HZu2OAqI8HV4YXjX/866VzvdZL+eB0T+nxUv9s4AiAr\nCAkdIf/+mZPOajPqYjYs/UzhWrnAMKfxIFDcO30/3Q==\n-----END CERTIFICATE-----\n", "fingerprint": "DF:5E:25:37:AE:A5:84:EE:55:EA:45:48:55:40:96:4E:1C:27:CF:C6:F9:CA:64:38:2D:9C:96:36:72:A4:77:4D", "validity": "2026-11-03 08:29:37 → 2027-01-26 08:29:36"};
-      const node = (tag, text, className) => {
-        const n = document.createElement(tag);
-        if (text !== undefined) n.textContent = text;
-        if (className) n.className = className;
-        return n;
-      };
-      const facts = $('realityCertFacts');
-      [['主题 / SAN', 'www.google.com'], ['签发者', 'Google Trust Services · WE2'], ['证书有效期（UTC）', cert.validity], ['SHA-256 指纹', cert.fingerprint]].forEach(([name, value]) => {
-        facts.append(node('dt', name), node('dd', value));
-      });
-      $('realityCertPEM').textContent = cert.pem;
-      const source = $('realityCertSource');
-      const sourceLink = node('a', '公开 TLS 扫描存档');
-      sourceLink.href = 'https://whoisfreaks.com/tools/ssl/lookup/www.google.com';
-      sourceLink.target = '_blank';
-      sourceLink.rel = 'noopener noreferrer';
-      source.append('来源：', sourceLink, '。采集时以 Google Trust Services 中间证书和系统信任根验证签名链，并核对域名。长期保留作历史样本，不代表 Google 现在仍使用同一张。');
-
-      root.querySelectorAll('[data-avatar]').forEach((img) => {
-        const src = document.querySelector('#tcpScope [data-duelist="' + img.dataset.avatar + '"] img');
-        if (src) img.src = src.src; // Existing inline image only.
-      });
-      const fish = document.querySelector('#tcpScope .duel-fish svg');
-      if (fish) root.querySelectorAll('.reality-fish').forEach((f) => f.append(fish.cloneNode(true)));
-
-      let report, leg = 'ordinary', fields = [], bytes = [], fieldElements = [];
-      const hex = (n, w=2) => n.toString(16).toUpperCase().padStart(w,'0');
-      const fieldTree = $('realityFields'), dump = $('realityBytes');
-      const byteElements = [], asciiElements = [];
-      function renderCapture() {
-        if (!report) return;
-        fields = []; bytes = report[leg].clientHelloHex.match(/../g).map((x) => parseInt(x,16));
-        fieldElements = []; byteElements.length = asciiElements.length = 0;
-        fieldTree.replaceChildren(); dump.replaceChildren();
-        const u16 = (p) => bytes[p]*256+bytes[p+1];
-        function field(name,note,start,length) {
-          if (start < 0 || length < 1 || start + length > bytes.length) return;
-          fields.push({name,note,start,length});
-        }
-        field('TLS 记录头','TLS 握手记录，不含 TCP/IP 头',0,5);
-        field('ClientHello 握手头','消息类型与实际长度',5,4);
-        field('legacy_version','兼容字段，不是协商结果',9,2);
-        field('Random','本轮真实握手随机数',11,32);
-        let p = 43, n = bytes[p];
-        field('legacy_session_id','线上字节，不展示任何密钥或鉴权明文',p,1+n);
-        p += 1+n; n = u16(p);
-        field('Cipher Suites','客户端提供的密码套件',p,2+n);
-        p += 2+n; n = bytes[p];
-        field('Compression Methods','客户端提供的压缩方法',p,1+n);
-        p += 1+n;
-        let end = Math.min(bytes.length,p+2+u16(p));
-        field('Extensions 长度','扩展字节数',p,2);
-        for (p += 2; p+4 <= end;) {
-          const type = u16(p), len = u16(p+2);
-          if (p+4+len > end) break;
-          field(type === 0 ? 'server_name 扩展' : '扩展 0x'+hex(type,4),'类型、长度与数据',p,4+len);
-          if (type === 0 && len >= 5 && bytes[p+6] === 0) {
-            const hostLen = u16(p+7);
-            if (hostLen <= len-5) field('SNI · '+report.sni,'本轮实际发出的主机名（ASCII）',p+9,hostLen);
-          }
-          p += len+4;
-        }
-        fieldElements = fields.map((f,i) => {
-          const button = node('button',f.name); button.type='button';
-          button.append(node('small',f.note));
-          button.addEventListener('click',() => selectField(i));
-          fieldTree.append(button);
-          return button;
-        });
-        for(let offset=0; offset<bytes.length; offset+=8) {
-          const row=node('div',undefined,'reality-hexrow');
-          row.append(node('span',hex(offset,4),'reality-hexoffset'));
-          const ascii=node('span'); ascii.setAttribute('aria-hidden','true');
-          for(let i=offset;i<offset+8;i++) {
-            if(i>=bytes.length){row.append(node('span',''));continue;}
-            const b=node('button',hex(bytes[i])); b.type='button';
-            b.setAttribute('aria-label','偏移 '+hex(i,4)+'，值 '+hex(bytes[i]));
-            b.addEventListener('click',() => {
-              const matching = fields.map((f,j)=>({f,j})).filter(({f})=>i>=f.start&&i<f.start+f.length);
-              matching.sort((a,b)=>a.f.length-b.f.length);
-              if(matching.length) selectField(matching[0].j);
-            });
-            const ch=node('mark',bytes[i]>=32&&bytes[i]<=126?String.fromCharCode(bytes[i]):'·');
-            byteElements.push(b); asciiElements.push(ch); row.append(b); ascii.append(ch);
-          }
-          row.append(ascii); dump.append(row);
-        }
-        $('realityInspectA').setAttribute('aria-pressed',String(leg==='ordinary'));
-        $('realityInspectB').setAttribute('aria-pressed',String(leg==='authenticated'));
-        selectField(Math.max(0,fields.findIndex(f=>f.name.startsWith('SNI · '))));
-      }
-      $('realityInspectA').addEventListener('click',()=>{leg='ordinary';renderCapture();});
-      $('realityInspectB').addEventListener('click',()=>{leg='authenticated';renderCapture();});
-      function selectField(index) {
-        const f = fields[index];
-        if (!f) return;
-        fieldElements.forEach((button,i) => button.setAttribute('aria-pressed', String(i === index)));
-        byteElements.forEach((b,i) => {
-          const on = i >= f.start && i < f.start + f.length;
-          b.classList.toggle('is-picked',on);
-          b.setAttribute('aria-pressed',String(on));
-          asciiElements[i].classList.toggle('is-picked',on);
-        });
-        $('realityRange').textContent = f.name + ' · 偏移 0x' + hex(f.start,4) + '–0x' + hex(f.start + f.length - 1,4) + ' · ' + f.length + ' B';
-      }
-      const eventDefs = [
-        ['TCP 拨号','真实观测 · 实验室回环连接地址不在 ClientHello 字节里。'],
-        ['TLS ClientHello','真实线上字节 · 两路都报告相同的固定 SNI；可分别查看实际发出的记录。'],
-        ['REALITY 鉴权','内部事件 · 节点决定是否接受该 REALITY 会话。鉴权结果不是线上报文里的可读字段。'],
-        ['证书与验证','A 已验证本轮目标证书，B 已通过 REALITY 握手验证与服务端独立回显；Google 样本仅作为单独的公开证书参考。']
-      ];
-      const eventButtons = eventDefs.map(([title], i) => {
-        const b = node('button',title,'btn btn--sm btn--ghost');
-        b.type = 'button';
-        b.addEventListener('click', () => showEvent(i));
-        $('realityEvents').append(b);
-        return b;
-      });
-      let currentEvent = 1;
-      function showEvent(i) {
-        currentEvent = i;
-        eventButtons.forEach((b,j) => b.setAttribute('aria-pressed', String(i === j)));
-        $('realityEventInfo').textContent = eventDefs[i][1];
-        $('realityHexInspector').hidden = $('realityRange').hidden = i !== 1 || !report;
-        $('realityLegChooser').hidden = i !== 1 || !report;
-      }
-
-      const scenes = [
-        ['先看鱼游向哪里，再看它身上的名字。','普通浏览器，不带 REALITY 鉴权信息。','同一个入口、同一个 SNI，但这次是合规的 REALITY 客户端。'],
-        ['两条线都真实拨到上方所示的同一个 Go 回环节点。','TCP 建连 → 演示节点。','TCP 建连 → 同一个演示节点。'],
-        ['两条线都报出了 reality.tcpscope.test。猜猜节点接下来会做什么？','ClientHello：SNI = reality.tcpscope.test。','同样的 SNI，不代表 ClientHello 的其他字节完全相同。'],
-        ['分叉是由 REALITY 鉴权决定的，不是由 SNI 或 DNS 决定的。','未通过 REALITY 鉴权 → 交给本轮固定的回环 TLS 目标。','通过 REALITY 鉴权 → 接受 REALITY 会话。'],
-        ['真实证书样本可以公开取得，但私钥不在证书里。','普通 TLS：目标站点证书。','REALITY：按照自己的规则验证握手。']
-      ];
-      let step = 0, guess = '', timer = 0, busy = false, generation = 0;
-      const progress = [...$('realityProgress').children];
-      const routes = [...root.querySelectorAll('.reality-route')];
-      function showStep(s) {
-        step = s;
-        progress.forEach((li,i) => {
-          if (s === i + 1) li.setAttribute('aria-current','step');
-          else li.removeAttribute('aria-current');
-        });
-        const position = ['10%','36%','50%','72%','86%'][s];
-        routes.forEach((r,i) => r.style.setProperty('--fish-at', i === 1 && s >= 3 ? '51%' : position));
-        $('realityOrdinaryEnd').textContent = s >= 3 ? '本机 TLS 目标' : '等待揭晓';
-        $('realityClientEnd').textContent = s >= 3 ? 'REALITY 会话' : '等待揭晓';
-        $('realityOrdinaryState').textContent = scenes[s][1];
-        $('realityClientState').textContent = scenes[s][2];
-        $('realityCaption').textContent = (s === 3 && guess ? (guess === 'split' ? '猜对了！' : '结果不一样。') : '') + scenes[s][0];
-        $('realityQuiz').hidden = s !== 2;
-        $('realityCerts').hidden = s < 4;
-        $('realityNext').disabled = !report || s === 4;
-        $('realityNext').textContent = s === 2 ? '揭晓分流' : s === 3 ? '揭晓证书来源' : '下一步';
-        $('realityPlay').disabled = busy || s >= 2;
-        if (s > 0 && !$('realityInspect').open) showEvent(s - 1);
-      }
-      function pause() {
-        clearTimeout(timer);
-        timer = 0;
-        $('realityPlay').textContent = report ? '播放到分流前' : '运行真实握手';
-      }
-      function tick() {
-        showStep(Math.min(2,step+1));
-        if (step === 2) pause();
-        else timer = setTimeout(tick, 850);
-      }
-      $('realityPlay').addEventListener('click', async () => {
-        if (timer) { pause(); return; }
-        if (!report) {
-          const current = ++generation;
-          busy = true;
-          $('realityPlay').disabled = true;
-          $('realityCaption').textContent = 'Go 正在运行两次真实握手…';
-          try {
-            const response = await fetch('/api/demo/reality',{method:'POST',cache:'no-store', signal:AbortSignal.timeout(8000)});
-            const result = await response.json();
-            if (!response.ok || !result.ok) throw Error(result.error || '实验未完成');
-            if (current !== generation) return;
-            report = result.measurement;
-            if (report.ordinary.outcome !== 'verified_target' || report.authenticated.outcome !== 'verified_reality') throw Error('没有得到两条可验证结果');
-            $('realityAddress').textContent = report.address;
-            $('realitySNI').textContent = report.sni;
-            $('realityMeasuredCert').textContent = report.ordinary.certificateSHA256;
-            renderCapture();
-            showEvent(1);
-          } catch (error) {
-            if (current !== generation) return;
-            report = null;
-            $('realityCaption').textContent = (location.protocol === 'file:' ? '请在 Go 服务上运行真实实验。' : '实测未完成：' + error.message) + ' 不会回放模拟结果。';
-            return;
-          } finally {
-            if (current === generation) { busy = false; $('realityPlay').disabled = false; }
-          }
-        }
-        $('realityPlay').textContent = '暂停';
-        tick();
-      });
-      $('realityNext').addEventListener('click', () => { pause(); if (step < 4) showStep(step+1); });
-      $('realityReset').addEventListener('click', () => {
-        ++generation;
-        busy = false;
-        report = null;
-        $('realityAddress').textContent = '待实测';
-        pause();
-        guess = '';
-        $('realityQuiz').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed','false'));
-        showStep(0);
-        showEvent(1);
-      });
-      $('realityQuiz').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
-        guess = b.dataset.pick;
-        $('realityQuiz').querySelectorAll('button').forEach((n) => n.setAttribute('aria-pressed',String(n === b)));
-      }));
-      $('realityInspect').addEventListener('toggle', () => {
-        if ($('realityInspect').open && currentEvent !== 1) showEvent(1);
-      });
-      showStep(0);
-      showEvent(1);
     })();
   </script>
 </body>
