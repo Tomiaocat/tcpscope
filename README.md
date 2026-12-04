@@ -134,6 +134,10 @@ go test ./...
 
 代码采用 [MIT](LICENSE) © 2026 Tomiaocat。第三方角色立绘不属于 MIT 授权范围；逐项署名及使用限制见 [ARTWORK-NOTICE.txt](ARTWORK-NOTICE.txt)。
 
+## REALITY 教学工作区
+
+对照普通 TLS 与 REALITY 客户端：同一示意拨号地址、同一固定 SNI，最后由鉴权结果决定路径。全部流程和 ClientHello 字节均为合成教学样本，不执行代理、DNS 查询或外部网络请求，无可编辑域名。证书卡包含曾公开观察到的 Google 叶证书历史样本，并记录指纹和来源；它不是当前握手，也不包含私钥。高手视图提供事件来源说明和同步的字段／十六进制定位。
+
 ## Hugging Face 自动发布
 
 `.github/workflows/deploy-huggingface.yml` 在本仓库 `main` 更新后先跑 Go 测试，随后把发布文件提交到Docker Space `lu-loen/alex`，由 Hugging Face 构建。GitHub 仓库的 **Settings → Secrets and variables → Actions** 需要一个名为 `HF_SPACE_DEPLOY_TOKEN` 的 Secret：用只对这个 Space 有写权限的 Hugging Face fine-grained token。访问者无需登录即可使用 TCP 模拟和真实的 HTTP/TLS/WebSocket 实验。Go 按次创建仅回环的实验监听器；匿名凭据只保存在当前页面，控制 API 必须验证实验归属。采集记录只暂存在内存（闲置 5 分钟或总计 20 分钟后释放），可从浏览器导出。公共实例最多同时开放 16 个实验，不接收任意域名、IP 或端口。首次设置 Secret 后可以在 Actions 手动运行工作流。本流程不更改 Space 的硬件或可见性。
