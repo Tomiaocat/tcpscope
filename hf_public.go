@@ -177,7 +177,12 @@ func (h hfPublicAccess) oauthJSON(req *http.Request, target any) error {
 	return json.NewDecoder(io.LimitReader(resp.Body, 65536)).Decode(target)
 }
 
-var hfGuestUI = bytes.Replace(embeddedUI, []byte("<html lang=\"zh-CN\">"), []byte("<html lang=\"zh-CN\" data-hf-guest>"), 1)
+var hfGuestUI = bytes.Replace(
+	bytes.Replace(embeddedUI, []byte("<html lang=\"zh-CN\">"), []byte("<html lang=\"zh-CN\" data-hf-guest>"), 1),
+	[]byte("</head>"),
+	[]byte(`<style>
+	[data-hf-guest] [data-workspace="http"], [data-hf-guest] [data-workspace-panel="http"], [data-hf-guest] .sidebar-foot-hint { display: none !important; }
+	</style></head>`), 1)
 
 func (h hfPublicAccess) gate(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
