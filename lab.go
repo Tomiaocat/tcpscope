@@ -375,7 +375,7 @@ func (l *Lab) controlMux() http.Handler {
 		w.Header().Set("Cache-Control", "no-store")
 		_, _ = w.Write(embeddedUI)
 	})
-	return withSecurityHeaders(hfControlOrigin(mux))
+	return withSecurityHeaders(hfPublicGate(hfControlOrigin(mux)))
 }
 
 func withSecurityHeaders(next http.Handler) http.Handler {
