@@ -4,6 +4,16 @@ set -euo pipefail
 : "${GITHUB_SHA:?Missing GitHub commit SHA}"
 [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]]
 [[ "$(git rev-parse HEAD)" == "$GITHUB_SHA" ]]
+main_is_current() {
+  local latest
+  latest="$(git ls-remote --exit-code origin refs/heads/main)"
+  [[ "${latest%%[[:space:]]*}" == "$GITHUB_SHA" ]]
+}
+if ! main_is_current; then
+  echo "main has moved or cannot be confirmed; skipping this older deployment."
+  exit 0
+fi
+
 python3 - <<'PY'
 import json, os, urllib.request
 req = urllib.request.Request(
@@ -37,5 +47,9 @@ if git -C "$tmp/space" diff --cached --quiet; then
   exit 0
 fi
 git -C "$tmp/space" -c user.name='tcpscope GitHub Actions' -c user.email='github-actions[bot]@users.noreply.github.com' commit -m "Deploy tcpscope ${GITHUB_SHA:0:12}"
+if ! main_is_current; then
+  echo "main moved during staging; leaving the Space unchanged."
+  exit 0
+fi
 git -C "$tmp/space" -c credential.helper= push origin HEAD:refs/heads/main
 echo "Pushed to lu-loen/alex. Hugging Face builds and starts the new image separately."
