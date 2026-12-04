@@ -174,6 +174,10 @@ func (p *experimentPool) serveHTTP(w http.ResponseWriter, r *http.Request) {
 		writeError(w, 403, "unexpected_origin", "use the configured Space HTTPS address")
 		return
 	}
+	if r.Method == http.MethodPost && r.URL.Path == "/api/demo/reality" {
+		serveRealityMeasurement(w, r)
+		return
+	}
 	if r.Method == http.MethodPost && r.URL.Path == "/api/experiments" {
 		p.create(w, r)
 		return
