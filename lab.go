@@ -27,6 +27,7 @@ var errSwitchBusy = errors.New("tls switch already in progress")
 // demo plane (HTTP/WS, optionally TLS).
 type Lab struct {
 	cfg      Config
+	isolated bool
 	tlsMgr   *TLSManager
 	sessions *SessionRegistry
 	events   *EventBus
@@ -65,21 +66,31 @@ func NewLab(cfg Config) (*Lab, error) {
 	if err != nil {
 		return nil, err
 	}
+	return newLabWithTLS(cfg, tlsMgr), nil
+}
+
+func newLabWithTLS(cfg Config, tlsMgr *TLSManager) *Lab {
 	if cfg.StartTLS {
 		tlsMgr.SetEnabled(true)
+	}
+	eventLimit := 2000
+	isolated := cfg.DemoMode == "isolated"
+	if isolated {
+		eventLimit = 400
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	return &Lab{
 		cfg:       cfg,
+		isolated:  isolated,
 		tlsMgr:    tlsMgr,
 		sessions:  NewSessionRegistry(cfg.MaxSessions),
-		events:    NewEventBus(2000),
+		events:    NewEventBus(eventLimit),
 		ctx:       ctx,
 		cancel:    cancel,
 		wsClients: make(map[string]*labWSClient),
 		controlWS: make(map[*WSConn]struct{}),
 		startedAt: time.Now(),
-	}, nil
+	}
 }
 
 func (l *Lab) Run() error {

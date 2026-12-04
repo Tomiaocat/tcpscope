@@ -33,7 +33,7 @@ func ParseConfig() Config {
 	flag.StringVar(&cfg.CertFile, "cert", "", "optional certificate PEM path (overrides generated cert)")
 	flag.StringVar(&cfg.KeyFile, "key", "", "optional private key PEM path")
 	flag.BoolVar(&cfg.StartTLS, "tls", false, "start the demo listener with TLS enabled")
-	flag.StringVar(&cfg.DemoMode, "demo-mode", "stack", "demo mode: stack (HTTP/WS/TLS) or legacy (raw TCP echo)")
+	flag.StringVar(&cfg.DemoMode, "demo-mode", "stack", "demo mode: stack, legacy (raw TCP echo), or isolated (public HTTPS lab)")
 	flag.IntVar(&cfg.MaxSessions, "max-sessions", 64, "maximum concurrent lab sessions")
 	flag.BoolVar(&cfg.OpenBrowser, "open", true, "open the console in the default browser")
 	flag.Parse()

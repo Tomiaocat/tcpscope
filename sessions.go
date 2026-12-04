@@ -64,13 +64,13 @@ type SessionSnapshot struct {
 // and server side of a lab interaction get a session so the UI can compare
 // them.
 type Session struct {
-	Snapshot  SessionSnapshot
-	mu        sync.Mutex
-	events    []Event
-	frames    []FrameRecord
-	closeFn   func(reason string)
-	conn      net.Conn
-	lastAt    time.Time
+	Snapshot SessionSnapshot
+	mu       sync.Mutex
+	events   []Event
+	frames   []FrameRecord
+	closeFn  func(reason string)
+	conn     net.Conn
+	lastAt   time.Time
 }
 
 // SetConn records the live socket backing this session. Reconstructed TCP
@@ -387,6 +387,22 @@ func (b *EventBus) Since(seq uint64, limit int) []Event {
 	}
 	if limit > 0 && len(out) > limit {
 		out = out[len(out)-limit:]
+	}
+	return out
+}
+
+// Next returns the earliest available events after the cursor for paginated polling.
+func (b *EventBus) Next(seq uint64, limit int) []Event {
+	b.mu.RLock()
+	defer b.mu.RUnlock()
+	out := make([]Event, 0, limit)
+	for _, event := range b.ring {
+		if event.Seq > seq {
+			out = append(out, event)
+			if len(out) >= limit {
+				break
+			}
+		}
 	}
 	return out
 }

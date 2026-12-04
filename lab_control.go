@@ -91,7 +91,12 @@ func (l *Lab) handleEvents(w http.ResponseWriter, r *http.Request) {
 		limit = 500
 	}
 	reveal := r.URL.Query().Get("reveal") == "1"
-	events := l.events.Since(since, limit)
+	var events []Event
+	if l.isolated {
+		events = l.events.Next(since, limit)
+	} else {
+		events = l.events.Since(since, limit)
+	}
 	out := make([]Event, len(events))
 	for i, ev := range events {
 		out[i] = ev.Sanitize(reveal)

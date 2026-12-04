@@ -136,4 +136,4 @@ go test ./...
 
 ## Hugging Face 自动发布
 
-`.github/workflows/deploy-huggingface.yml` 在本仓库 `main` 更新后先跑 Go 测试，随后把发布文件提交到Docker Space `lu-loen/alex`，由 Hugging Face 构建。GitHub 仓库的 **Settings → Secrets and variables → Actions** 需要一个名为 `HF_SPACE_DEPLOY_TOKEN` 的 Secret：用只对这个 Space 有写权限的 Hugging Face fine-grained token。游客无需登录即可玩 TCP 模拟；HTTP/TLS/WS 实验室和全部调试 API 仅对通过 Hugging Face 登录验证的 Space 所有者 `lu-loen` 开放。Space 的 README 启用 `hf_oauth: true`，由平台提供 OAuth 配置，无需另设应用密码。首次设置 Secret 后可以在 Actions 手动运行工作流。本流程不更改 Space 的硬件或可见性。
+`.github/workflows/deploy-huggingface.yml` 在本仓库 `main` 更新后先跑 Go 测试，随后把发布文件提交到Docker Space `lu-loen/alex`，由 Hugging Face 构建。GitHub 仓库的 **Settings → Secrets and variables → Actions** 需要一个名为 `HF_SPACE_DEPLOY_TOKEN` 的 Secret：用只对这个 Space 有写权限的 Hugging Face fine-grained token。访问者无需登录即可使用 TCP 模拟和真实的 HTTP/TLS/WebSocket 实验。Go 按次创建仅回环的实验监听器；匿名凭据只保存在当前页面，控制 API 必须验证实验归属。采集记录只暂存在内存（闲置 5 分钟或总计 20 分钟后释放），可从浏览器导出。公共实例最多同时开放 16 个实验，不接收任意域名、IP 或端口。首次设置 Secret 后可以在 Actions 手动运行工作流。本流程不更改 Space 的硬件或可见性。

@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"net"
 	"net/http"
-	"strings"
 	"time"
 	"unicode/utf8"
 )
@@ -91,7 +90,7 @@ func (l *Lab) handleDemoWSOpen(w http.ResponseWriter, r *http.Request) {
 	if req.Path == "" {
 		req.Path = "/demo/ws"
 	}
-	if !strings.HasPrefix(req.Path, "/demo/ws") {
+	if req.Path != "/demo/ws" {
 		writeError(w, http.StatusBadRequest, "bad_path", "path must be /demo/ws")
 		return
 	}

@@ -369,6 +369,12 @@ type sendReq struct {
 
 func main() {
 	cfg := ParseConfig()
+	if cfg.DemoMode == "isolated" {
+		if err := runIsolated(cfg); err != nil {
+			log.Fatalf("启动隔离实验室失败: %v", err)
+		}
+		return
+	}
 	if cfg.DemoMode == "legacy" {
 		runLegacy()
 		return

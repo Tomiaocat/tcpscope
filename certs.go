@@ -83,6 +83,12 @@ func NewTLSManager(cfg Config) (*TLSManager, error) {
 	}, nil
 }
 
+// isolatedCopy shares immutable certificate material, never TLS switch state.
+func (m *TLSManager) isolatedCopy() *TLSManager {
+	return &TLSManager{state: "off", cert: m.cert, certPEM: m.certPEM, info: m.info,
+		serverCfg: m.serverCfg.Clone(), clientCfg: m.clientCfg.Clone()}
+}
+
 func (m *TLSManager) Enabled() bool {
 	m.mu.RLock()
 	defer m.mu.RUnlock()
