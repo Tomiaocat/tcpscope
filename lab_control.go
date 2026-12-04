@@ -120,7 +120,11 @@ func (l *Lab) handleControlWS(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "method must be GET", http.StatusMethodNotAllowed)
 		return
 	}
-	ws, err := Upgrade(w, r, defaultWSOptions())
+	opts := defaultWSOptions()
+	if origin := hfExpectedOrigin(); origin != "" {
+		opts.OriginCheck = func(r *http.Request) bool { return r.Header.Get("Origin") == origin }
+	}
+	ws, err := Upgrade(w, r, opts)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return

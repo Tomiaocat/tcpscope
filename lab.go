@@ -375,7 +375,7 @@ func (l *Lab) controlMux() http.Handler {
 		w.Header().Set("Cache-Control", "no-store")
 		_, _ = w.Write(embeddedUI)
 	})
-	return withSecurityHeaders(mux)
+	return withSecurityHeaders(hfControlOrigin(mux))
 }
 
 func withSecurityHeaders(next http.Handler) http.Handler {
@@ -435,12 +435,12 @@ func (l *tlsRecordingListener) Accept() (net.Conn, error) {
 // recordingConn parses TLS record headers from the raw wire bytes.
 type recordingConn struct {
 	net.Conn
-	lab   *Lab
-	side  string // server|client
-	mu    sync.Mutex
-	inBuf []byte
+	lab    *Lab
+	side   string // server|client
+	mu     sync.Mutex
+	inBuf  []byte
 	outBuf []byte
-	count int
+	count  int
 }
 
 func (c *recordingConn) Read(p []byte) (int, error) {
