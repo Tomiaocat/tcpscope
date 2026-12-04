@@ -711,7 +711,7 @@
     .reality-route+ p,.reality-caption,.reality-foot { font-size:13px; }
     .reality-quiz { margin:0; min-width:0; padding:6px 10px 10px; border:1px solid #456985; border-radius:8px; }
     .reality-quiz legend { padding:0 4px;font-weight:700; }
-    .reality-certs[hidden],.reality-quiz[hidden],.reality-inspector-grid[hidden],.reality-offset[hidden] { display:none; }
+    .reality-certs[hidden],.reality-quiz[hidden],.reality-inspector-grid[hidden],.reality-offset[hidden],#realityLegChooser[hidden] { display:none; }
     .reality-certs h3,.reality-cert-grid h4 { margin:4px 0; }
     .reality-cert-grid article { min-width:0;gap:6px; }
     .reality-cert-grid details { width:100%;min-width:0; }
@@ -1334,15 +1334,15 @@
             <h2 id="realityTitle">同一个入口，为什么走两条路？</h2>
             <p>看大肥鱼先游到同一个 IP，再看 REALITY 节点怎样决定下一站。</p>
           </div>
-          <span class="reality-badge">流程模拟 · 证书为真实样本</span>
+          <span class="reality-badge">真实回环实验 · 不连接外网</span>
         </header>
         <div class="reality-addresses">
-          <div><span>TCP 实际拨号地址（示意）</span><strong>127.0.0.1:8443</strong><small>两条线都到这个演示节点；不会连接你的电脑。</small></div>
-          <div><span>ClientHello 里的 SNI（固定）</span><strong>www.google.com</strong><small>握手时自报的名字，不是 DNS 结果，也不是 HTTP Host。</small></div>
+          <div><span>TCP 实际拨号地址</span><strong id="realityAddress">待实测</strong><small>每轮 Go 临时分配一个回环端口；不会连接你的电脑。</small></div>
+          <div><span>ClientHello 里的 SNI（固定）</span><strong id="realitySNI">reality.tcpscope.test</strong><small>握手时自报的名字，不是 DNS 结果，也不是 HTTP Host。</small></div>
         </div>
         <div class="reality-controls" role="group" aria-label="播放控制">
-          <button class="btn btn--primary" type="button" id="realityPlay">播放到分流前</button>
-          <button class="btn btn--ghost" type="button" id="realityNext">下一步</button>
+          <button class="btn btn--primary" type="button" id="realityPlay">运行真实握手</button>
+          <button class="btn btn--ghost" type="button" id="realityNext" disabled>下一步</button>
           <button class="btn btn--ghost" type="button" id="realityReset">重置</button>
         </div>
         <ol class="reality-progress" id="realityProgress" aria-label="演示步骤">
@@ -1372,16 +1372,18 @@
           <h3 id="realityCertTitle">揭晓：拿到公开证书 ≠ 拿到私钥</h3>
           <div class="reality-cert-grid">
             <article>
-              <span class="reality-badge">公开证书 · 已验证的历史样本</span>
+              <span class="reality-badge">实际回环证书 · 验证通过</span>
               <h4>A · 目标站点发送的证书</h4>
               <p>证书是公开材料。浏览器按普通 TLS 规则检查证书链、域名，以及握手对端是否持有对应私钥。复制这一份公开证书，不会获得私钥，也不能凭它冒充站点。</p>
+              <p>本轮目标证书指纹：<code id="realityMeasuredCert"></code></p>
+              <details><summary>对照资料：真实 Google 公开证书（历史样本）</summary>
               <dl id="realityCertFacts"></dl>
               <details><summary>查看证书 PEM 与采集来源</summary>
                 <p id="realityCertSource"></p><pre id="realityCertPEM"></pre>
-              </details>
+              </details></details>
             </article>
             <article>
-              <span class="reality-badge">鉴权结果 · 模拟</span>
+              <span class="reality-badge">握手与回显 · 真实观测</span>
               <h4>B · REALITY 自己的握手验证</h4>
               <p>鉴权通过的客户端按 REALITY 的规则验证服务端握手。本路线没有拿 Google 的私钥，也不是靠这张 Google 公开证书来证明服务端身份。</p>
               <p>动画强调的是鉴权结果与最终路径，不表示成功路径在内部绝不会接触配置的目标。</p>
@@ -1391,16 +1393,20 @@
       </section>
       <details class="reality-inspect" id="realityInspect">
         <summary>高手视图：握手事件与十六进制</summary>
-        <p>点事件看来源；点字段定位字节。ClientHello 是按 TLS 结构生成的教学样本，不是本次 Google 证书的抓包，也不是可运行的 REALITY 握手。</p>
+        <p>点事件看来源；点字段定位字节。十六进制来自本轮 Go 实验室实际发出的 ClientHello。</p>
         <nav class="reality-events" id="realityEvents" aria-label="教学事件"></nav>
         <p id="realityEventInfo" role="status"></p>
-        <div class="reality-inspector-grid" id="realityHexInspector">
+        <div class="reality-controls" id="realityLegChooser" hidden>
+          <button class="btn btn--sm btn--ghost" id="realityInspectA" type="button">A · 普通 TLS</button>
+          <button class="btn btn--sm btn--ghost" id="realityInspectB" type="button">B · REALITY</button>
+        </div>
+        <div class="reality-inspector-grid" id="realityHexInspector" hidden>
           <div class="reality-field-tree" id="realityFields" role="group" aria-label="协议字段"></div>
           <div class="reality-hexdump" id="realityBytes" aria-label="十六进制及 ASCII"></div>
         </div>
         <p class="reality-offset" id="realityRange" role="status"></p>
       </details>
-      <p class="reality-foot">本工作区不拨号、不查 DNS、不访问信息中显示的网站，也没有域名输入框。<a href="https://xtls.github.io/en/config/transports/reality.html" target="_blank" rel="noopener noreferrer">Xray REALITY 文档</a> · <a href="https://www.rfc-editor.org/rfc/rfc6066#section-3" target="_blank" rel="noopener noreferrer">TLS SNI</a></p>
+      <p class="reality-foot">浏览器只向本应用发起实验请求；Go 仅拨本轮回环地址，不查 DNS、不连接 Google，也不支持自由代理。<a href="https://xtls.github.io/en/config/transports/reality.html" target="_blank" rel="noopener noreferrer">Xray REALITY 文档</a> · <a href="https://www.rfc-editor.org/rfc/rfc6066#section-3" target="_blank" rel="noopener noreferrer">TLS SNI</a></p>
     </section>
   </main>
   </div><!-- /.app-main -->
@@ -3299,71 +3305,74 @@
       const fish = document.querySelector('#tcpScope .duel-fish svg');
       if (fish) root.querySelectorAll('.reality-fish').forEach((f) => f.append(fish.cloneNode(true)));
 
-      // Lengths are computed from the fields, not handwritten byte offsets.
-      // This is an inert, deliberately incomplete illustrative TLS 1.3 hello.
-      const u16 = (n) => [n >> 8 & 255, n & 255];
-      const u24 = (n) => [n >> 16 & 255, ...u16(n)];
-      const host = Array.from('www.google.com', (c) => c.charCodeAt(0));
-      const sniName = [0, ...u16(host.length), ...host];
-      const sniLength = 2 + sniName.length;
-      const groups = [0, 10, 0, 4, 0, 2, 0, 29];
-      const versions = [0, 43, 0, 3, 2, 3, 4];
-      const fields = [];
-      const bytes = [];
-      function add(name, note, data, indent = false) {
-        fields.push({ name, note, start: bytes.length, length: data.length, indent });
-        bytes.push(...data);
-      }
-      const bodyLength = 2 + 32 + 1 + 32 + 2 + 4 + 2 + 2 + 4 + sniLength + groups.length + versions.length;
-      add('TLS 记录头', 'Handshake · 记录长度含握手头，不含 TCP/IP 头', [22, 3, 1, ...u16(bodyLength + 4)]);
-      add('ClientHello 握手头', '消息 0x01 · 后面三个字节是消息体长度', [1, ...u24(bodyLength)]);
-      add('legacy_version', '0x0303 是兼容值；不是最终协商的 TLS 版本', [3, 3]);
-      add('Random（示例）', '32 字节教学占位值，不是真实握手随机数', Array.from({length:32}, (_, i) => i));
-      add('legacy_session_id（示例）', '含 1 字节长度与 32 字节占位；不是有效的 REALITY 鉴权数据', [32,...Array.from({length:32}, (_, i) => i + 128)]);
-      add('Cipher Suites', '长度 + 0x1301 和 0x1302', [0,4,19,1,19,2]);
-      add('Compression Methods', '长度 + NULL', [1,0]);
-      add('Extensions 长度', '后续扩展的总字节数', u16(4 + sniLength + groups.length + versions.length));
-      add('server_name 扩展头', '类型 0x0000 + 扩展数据长度', [0,0,...u16(sniLength)]);
-      add('ServerNameList 长度', 'SNI 名称列表长度', u16(sniName.length), true);
-      add('host_name 类型与长度', '0x00 · 后面两个字节是域名长度', sniName.slice(0,3), true);
-      const hostnameIndex = fields.length;
-      add('SNI · www.google.com', '明文示例中的 ASCII 字节；不决定 TCP 目的地址', host, true);
-      add('supported_groups', '示例只列 X25519 的组编号', groups);
-      add('supported_versions', '示例请求支持 TLS 1.3（0x0304）', versions);
-
+      let report, leg = 'ordinary', fields = [], bytes = [], fieldElements = [];
       const hex = (n, w=2) => n.toString(16).toUpperCase().padStart(w,'0');
-      const fieldTree = $('realityFields');
-      const dump = $('realityBytes');
-      const byteElements = [];
-      const asciiElements = [];
-      const fieldElements = fields.map((field, i) => {
-        const b = node('button', (field.indent ? '↳ ' : '') + field.name);
-        b.type = 'button';
-        b.append(node('small', field.note));
-        b.addEventListener('click', () => selectField(i));
-        fieldTree.append(b);
-        return b;
-      });
-      for (let offset = 0; offset < bytes.length; offset += 8) {
-        const row = node('div', undefined, 'reality-hexrow');
-        row.append(node('span', hex(offset,4), 'reality-hexoffset'));
-        const ascii = node('span');
-        ascii.setAttribute('aria-hidden','true');
-        for (let i = offset; i < offset + 8; i++) {
-          if (i >= bytes.length) { row.append(node('span','')); continue; }
-          const b = node('button', hex(bytes[i]));
-          b.type = 'button';
-          b.setAttribute('aria-label', '偏移 ' + hex(i,4) + '，值 ' + hex(bytes[i]));
-          b.addEventListener('click', () => selectField(fields.findIndex((f) => i >= f.start && i < f.start + f.length)));
-          const ch = node('mark', bytes[i] >= 32 && bytes[i] <= 126 ? String.fromCharCode(bytes[i]) : '·');
-          byteElements.push(b);
-          asciiElements.push(ch);
-          row.append(b);
-          ascii.append(ch);
+      const fieldTree = $('realityFields'), dump = $('realityBytes');
+      const byteElements = [], asciiElements = [];
+      function renderCapture() {
+        if (!report) return;
+        fields = []; bytes = report[leg].clientHelloHex.match(/../g).map((x) => parseInt(x,16));
+        fieldElements = []; byteElements.length = asciiElements.length = 0;
+        fieldTree.replaceChildren(); dump.replaceChildren();
+        const u16 = (p) => bytes[p]*256+bytes[p+1];
+        function field(name,note,start,length) {
+          if (start < 0 || length < 1 || start + length > bytes.length) return;
+          fields.push({name,note,start,length});
         }
-        row.append(ascii);
-        dump.append(row);
+        field('TLS 记录头','TLS 握手记录，不含 TCP/IP 头',0,5);
+        field('ClientHello 握手头','消息类型与实际长度',5,4);
+        field('legacy_version','兼容字段，不是协商结果',9,2);
+        field('Random','本轮真实握手随机数',11,32);
+        let p = 43, n = bytes[p];
+        field('legacy_session_id','线上字节，不展示任何密钥或鉴权明文',p,1+n);
+        p += 1+n; n = u16(p);
+        field('Cipher Suites','客户端提供的密码套件',p,2+n);
+        p += 2+n; n = bytes[p];
+        field('Compression Methods','客户端提供的压缩方法',p,1+n);
+        p += 1+n;
+        let end = Math.min(bytes.length,p+2+u16(p));
+        field('Extensions 长度','扩展字节数',p,2);
+        for (p += 2; p+4 <= end;) {
+          const type = u16(p), len = u16(p+2);
+          if (p+4+len > end) break;
+          field(type === 0 ? 'server_name 扩展' : '扩展 0x'+hex(type,4),'类型、长度与数据',p,4+len);
+          if (type === 0 && len >= 5 && bytes[p+6] === 0) {
+            const hostLen = u16(p+7);
+            if (hostLen <= len-5) field('SNI · '+report.sni,'本轮实际发出的主机名（ASCII）',p+9,hostLen);
+          }
+          p += len+4;
+        }
+        fieldElements = fields.map((f,i) => {
+          const button = node('button',f.name); button.type='button';
+          button.append(node('small',f.note));
+          button.addEventListener('click',() => selectField(i));
+          fieldTree.append(button);
+          return button;
+        });
+        for(let offset=0; offset<bytes.length; offset+=8) {
+          const row=node('div',undefined,'reality-hexrow');
+          row.append(node('span',hex(offset,4),'reality-hexoffset'));
+          const ascii=node('span'); ascii.setAttribute('aria-hidden','true');
+          for(let i=offset;i<offset+8;i++) {
+            if(i>=bytes.length){row.append(node('span',''));continue;}
+            const b=node('button',hex(bytes[i])); b.type='button';
+            b.setAttribute('aria-label','偏移 '+hex(i,4)+'，值 '+hex(bytes[i]));
+            b.addEventListener('click',() => {
+              const matching = fields.map((f,j)=>({f,j})).filter(({f})=>i>=f.start&&i<f.start+f.length);
+              matching.sort((a,b)=>a.f.length-b.f.length);
+              if(matching.length) selectField(matching[0].j);
+            });
+            const ch=node('mark',bytes[i]>=32&&bytes[i]<=126?String.fromCharCode(bytes[i]):'·');
+            byteElements.push(b); asciiElements.push(ch); row.append(b); ascii.append(ch);
+          }
+          row.append(ascii); dump.append(row);
+        }
+        $('realityInspectA').setAttribute('aria-pressed',String(leg==='ordinary'));
+        $('realityInspectB').setAttribute('aria-pressed',String(leg==='authenticated'));
+        selectField(Math.max(0,fields.findIndex(f=>f.name.startsWith('SNI · '))));
       }
+      $('realityInspectA').addEventListener('click',()=>{leg='ordinary';renderCapture();});
+      $('realityInspectB').addEventListener('click',()=>{leg='authenticated';renderCapture();});
       function selectField(index) {
         const f = fields[index];
         if (!f) return;
@@ -3377,10 +3386,10 @@
         $('realityRange').textContent = f.name + ' · 偏移 0x' + hex(f.start,4) + '–0x' + hex(f.start + f.length - 1,4) + ' · ' + f.length + ' B';
       }
       const eventDefs = [
-        ['TCP 拨号','示意 · 连接目标属于 TCP/IP 层；不在 ClientHello 字节里。'],
-        ['TLS ClientHello','合成字节 · 两条路线都报出同一个 SNI。这个样本用来定位字段，不用于判定真实会话。'],
+        ['TCP 拨号','真实观测 · 实验室回环连接地址不在 ClientHello 字节里。'],
+        ['TLS ClientHello','真实线上字节 · 两路都报告相同的固定 SNI；可分别查看实际发出的记录。'],
         ['REALITY 鉴权','内部事件 · 节点决定是否接受该 REALITY 会话。鉴权结果不是线上报文里的可读字段。'],
-        ['证书与验证','A 的叶证书是真实存档，见上方；B 的验证结果为模拟。TLS 1.3 的 Certificate 消息在加密握手中发送，不能把这里显示的 PEM 当作旁路抓包能直接看到的明文。']
+        ['证书与验证','A 已验证本轮目标证书，B 已通过 REALITY 握手验证与服务端独立回显；Google 样本仅作为单独的公开证书参考。']
       ];
       const eventButtons = eventDefs.map(([title], i) => {
         const b = node('button',title,'btn btn--sm btn--ghost');
@@ -3394,17 +3403,18 @@
         currentEvent = i;
         eventButtons.forEach((b,j) => b.setAttribute('aria-pressed', String(i === j)));
         $('realityEventInfo').textContent = eventDefs[i][1];
-        $('realityHexInspector').hidden = $('realityRange').hidden = i !== 1;
+        $('realityHexInspector').hidden = $('realityRange').hidden = i !== 1 || !report;
+        $('realityLegChooser').hidden = i !== 1 || !report;
       }
 
       const scenes = [
         ['先看鱼游向哪里，再看它身上的名字。','普通浏览器，不带 REALITY 鉴权信息。','同一个入口、同一个 SNI，但这次是合规的 REALITY 客户端。'],
-        ['两条线都拨到示意节点 127.0.0.1:8443。','TCP 建连 → 演示节点。','TCP 建连 → 同一个演示节点。'],
-        ['看起来都报了 www.google.com。猜猜节点接下来会做什么？','ClientHello：SNI = www.google.com。','同样的 SNI，不代表 ClientHello 的其他字节完全相同。'],
-        ['分叉是由 REALITY 鉴权决定的，不是由 SNI 或 DNS 决定的。','未通过 REALITY 鉴权 → 交给配置的目标。','通过 REALITY 鉴权 → 接受 REALITY 会话。'],
+        ['两条线都真实拨到上方所示的同一个 Go 回环节点。','TCP 建连 → 演示节点。','TCP 建连 → 同一个演示节点。'],
+        ['两条线都报出了 reality.tcpscope.test。猜猜节点接下来会做什么？','ClientHello：SNI = reality.tcpscope.test。','同样的 SNI，不代表 ClientHello 的其他字节完全相同。'],
+        ['分叉是由 REALITY 鉴权决定的，不是由 SNI 或 DNS 决定的。','未通过 REALITY 鉴权 → 交给本轮固定的回环 TLS 目标。','通过 REALITY 鉴权 → 接受 REALITY 会话。'],
         ['真实证书样本可以公开取得，但私钥不在证书里。','普通 TLS：目标站点证书。','REALITY：按照自己的规则验证握手。']
       ];
-      let step = 0, guess = '', timer = 0;
+      let step = 0, guess = '', timer = 0, busy = false, generation = 0;
       const progress = [...$('realityProgress').children];
       const routes = [...root.querySelectorAll('.reality-route')];
       function showStep(s) {
@@ -3415,41 +3425,70 @@
         });
         const position = ['10%','36%','50%','72%','86%'][s];
         routes.forEach((r,i) => r.style.setProperty('--fish-at', i === 1 && s >= 3 ? '51%' : position));
-        $('realityOrdinaryEnd').textContent = s >= 3 ? '目标网站' : '等待揭晓';
+        $('realityOrdinaryEnd').textContent = s >= 3 ? '本机 TLS 目标' : '等待揭晓';
         $('realityClientEnd').textContent = s >= 3 ? 'REALITY 会话' : '等待揭晓';
         $('realityOrdinaryState').textContent = scenes[s][1];
         $('realityClientState').textContent = scenes[s][2];
         $('realityCaption').textContent = (s === 3 && guess ? (guess === 'split' ? '猜对了！' : '结果不一样。') : '') + scenes[s][0];
         $('realityQuiz').hidden = s !== 2;
         $('realityCerts').hidden = s < 4;
-        $('realityNext').disabled = s === 4;
+        $('realityNext').disabled = !report || s === 4;
         $('realityNext').textContent = s === 2 ? '揭晓分流' : s === 3 ? '揭晓证书来源' : '下一步';
-        $('realityPlay').disabled = s >= 2;
+        $('realityPlay').disabled = busy || s >= 2;
         if (s > 0 && !$('realityInspect').open) showEvent(s - 1);
       }
       function pause() {
         clearTimeout(timer);
         timer = 0;
-        $('realityPlay').textContent = '播放到分流前';
+        $('realityPlay').textContent = report ? '播放到分流前' : '运行真实握手';
       }
       function tick() {
         showStep(Math.min(2,step+1));
         if (step === 2) pause();
         else timer = setTimeout(tick, 850);
       }
-      $('realityPlay').addEventListener('click', () => {
+      $('realityPlay').addEventListener('click', async () => {
         if (timer) { pause(); return; }
+        if (!report) {
+          const current = ++generation;
+          busy = true;
+          $('realityPlay').disabled = true;
+          $('realityCaption').textContent = 'Go 正在运行两次真实握手…';
+          try {
+            const response = await fetch('/api/demo/reality',{method:'POST',cache:'no-store', signal:AbortSignal.timeout(8000)});
+            const result = await response.json();
+            if (!response.ok || !result.ok) throw Error(result.error || '实验未完成');
+            if (current !== generation) return;
+            report = result.measurement;
+            if (report.ordinary.outcome !== 'verified_target' || report.authenticated.outcome !== 'verified_reality') throw Error('没有得到两条可验证结果');
+            $('realityAddress').textContent = report.address;
+            $('realitySNI').textContent = report.sni;
+            $('realityMeasuredCert').textContent = report.ordinary.certificateSHA256;
+            renderCapture();
+            showEvent(1);
+          } catch (error) {
+            if (current !== generation) return;
+            report = null;
+            $('realityCaption').textContent = (location.protocol === 'file:' ? '请在 Go 服务上运行真实实验。' : '实测未完成：' + error.message) + ' 不会回放模拟结果。';
+            return;
+          } finally {
+            if (current === generation) { busy = false; $('realityPlay').disabled = false; }
+          }
+        }
         $('realityPlay').textContent = '暂停';
         tick();
       });
       $('realityNext').addEventListener('click', () => { pause(); if (step < 4) showStep(step+1); });
       $('realityReset').addEventListener('click', () => {
+        ++generation;
+        busy = false;
+        report = null;
+        $('realityAddress').textContent = '待实测';
         pause();
         guess = '';
         $('realityQuiz').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed','false'));
         showStep(0);
         showEvent(1);
-        selectField(hostnameIndex);
       });
       $('realityQuiz').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
         guess = b.dataset.pick;
@@ -3460,7 +3499,6 @@
       });
       showStep(0);
       showEvent(1);
-      selectField(hostnameIndex);
     })();
   </script>
 </body>
