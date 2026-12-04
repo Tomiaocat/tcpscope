@@ -371,7 +371,6 @@ func (l *Lab) controlMux() http.Handler {
 	mux.HandleFunc("/api/sessions/", l.handleSessionItem)
 	mux.HandleFunc("/api/demo/http", l.handleDemoHTTP)
 	mux.HandleFunc("/api/demo/journey", l.handleJourney)
-	mux.HandleFunc("/api/demo/reality", serveRealityMeasurement)
 	mux.HandleFunc("/api/demo/ws/open", l.handleDemoWSOpen)
 	mux.HandleFunc("/api/demo/ws/send", l.handleDemoWSSend)
 	mux.HandleFunc("/api/demo/ws/close", l.handleDemoWSClose)

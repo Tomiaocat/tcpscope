@@ -134,10 +134,6 @@ go test ./...
 
 代码采用 [MIT](LICENSE) © 2026 Tomiaocat。第三方角色立绘不属于 MIT 授权范围；逐项署名及使用限制见 [ARTWORK-NOTICE.txt](ARTWORK-NOTICE.txt)。
 
-## REALITY 教学工作区
-
-Go 使用上游 XTLS REALITY 服务端和 Xray 客户端，在单次实验专属的回环端口上执行两次真实的 TLS 1.3／REALITY 握手。固定 SNI 为 `reality.tcpscope.test`（不查 DNS），普通客户端验证本轮生成的回环目标证书，真实 REALITY 客户端验证专用握手，两个分支分别回显固定探针来确认走向。高手视图展示实际发送的 ClientHello 字节。浏览器没有可填域名或目标端口，不提供代理服务。Google 公开证书仍作为独立历史资料，不参与回环握手。
-
 ## Hugging Face 自动发布
 
 `.github/workflows/deploy-huggingface.yml` 在本仓库 `main` 更新后先跑 Go 测试，随后把发布文件提交到Docker Space `lu-loen/alex`，由 Hugging Face 构建。GitHub 仓库的 **Settings → Secrets and variables → Actions** 需要一个名为 `HF_SPACE_DEPLOY_TOKEN` 的 Secret：用只对这个 Space 有写权限的 Hugging Face fine-grained token。访问者无需登录即可使用 TCP 模拟和真实的 HTTP/TLS/WebSocket 实验。Go 按次创建仅回环的实验监听器；匿名凭据只保存在当前页面，控制 API 必须验证实验归属。采集记录只暂存在内存（闲置 5 分钟或总计 20 分钟后释放），可从浏览器导出。公共实例最多同时开放 16 个实验，不接收任意域名、IP 或端口。首次设置 Secret 后可以在 Actions 手动运行工作流。本流程不更改 Space 的硬件或可见性。
