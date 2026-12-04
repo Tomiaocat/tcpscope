@@ -22,8 +22,8 @@ req = urllib.request.Request(
 )
 with urllib.request.urlopen(req, timeout=20) as response:
     info = json.load(response)
-if info.get("id") != "lu-loen/alex" or info.get("private") is not True or info.get("sdk") != "docker":
-    raise SystemExit("Refusing to deploy: expected the private Docker Space lu-loen/alex")
+if info.get("id") != "lu-loen/alex" or type(info.get("private")) is not bool or info.get("sdk") != "docker":
+    raise SystemExit("Refusing to deploy: expected the Docker Space lu-loen/alex")
 PY
 
 tmp="$(mktemp -d)"

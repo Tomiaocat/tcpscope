@@ -168,6 +168,8 @@ func (l *Lab) handleControlWS(w http.ResponseWriter, r *http.Request) {
 		select {
 		case <-l.ctx.Done():
 			return
+		case <-r.Context().Done():
+			return
 		case <-done:
 			return
 		case ev, ok := <-ch:

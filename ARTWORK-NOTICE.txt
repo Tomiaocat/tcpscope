@@ -15,4 +15,4 @@ Claude 大小姐
 许可：CC BY-NC-SA 4.0（https://creativecommons.org/licenses/by-nc-sa/4.0/）。
 Claude 素材的缩放、转码及其衍生效果同样遵循该许可。
 
-角色未重绘或改色，交付版为网页显示缩放并转码；第三方立绘不适用 tcpscope 的代码许可证。
+角色未重绘或改色；GPT 原图去除白底，Claude 保留源图透明通道，交付版为网页显示缩放并转码；第三方立绘不适用 tcpscope 的代码许可证。
